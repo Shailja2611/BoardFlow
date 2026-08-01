@@ -1,9 +1,9 @@
 // import express from "express";
-import dotenv from "dotenv";
+import 'dotenv/config';
 import connectDB from "./database/connectdb.js";
 import app from "./app.js";
 
-dotenv.config();
+// dotenv.config();
 connectDB();
 
 const PORT = process.env.PORT || 5000;
