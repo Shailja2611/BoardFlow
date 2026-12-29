@@ -11,7 +11,11 @@ async function createBoard(title , owner){
         throw new Error(error.message);
    }
 }
-
+async function getBoard(boardId, ownerId) {
+    const board = await Board.findOne({ _id: boardId, owner: ownerId });
+    if (!board) throw new Error("Board not found or unauthorized");
+    return { success: true, board };
+}
 async function getBoards(ownerId) {
     try {
         const boards = await Board.find({
@@ -50,4 +54,4 @@ async function deleteBoard(boardId, ownerId){
         throw error;
     }
 }
-export {createBoard, getBoards, updateBoard, deleteBoard};
+export {createBoard, getBoards, updateBoard,getBoard, deleteBoard};

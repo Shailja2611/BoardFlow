@@ -1,0 +1,73 @@
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;700&display=swap");
+
+/* A dotted canvas with the form "selected" on it, like a shape on a board */
+.login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  box-sizing: border-box;
+  background: #eef1f6 radial-gradient(#b8c0d0 1.2px, transparent 1.2px) 0 0 / 22px 22px;
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  color: #1c2340;
+}
+
+.login-card {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 36px 32px;
+  background: #fff;
+  border: 2px solid #3554d1;
+  text-align: left;
+}
+
+/* Selection handles on the four corners */
+.login-card::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  pointer-events: none;
+  --h: linear-gradient(#3554d1, #3554d1);
+  background: var(--h) top left, var(--h) top right,
+    var(--h) bottom left, var(--h) bottom right;
+  background-size: 12px 12px;
+  background-repeat: no-repeat;
+}
+
+.login-card h1 { margin: 0; font-size: 2rem; font-weight: 700; }
+.login-card p { margin: 4px 0 24px; color: #596080; }
+.login-card label { margin-bottom: 6px; font-weight: 600; }
+
+.login-card input {
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  border: 1px solid #b8c0d0;
+  border-radius: 4px;
+  font: inherit;
+}
+
+.login-card input:focus-visible,
+.login-card button:focus-visible {
+  outline: 3px solid #f2b705;
+  outline-offset: 1px;
+}
+
+.login-card button {
+  padding: 12px;
+  border: 0;
+  border-radius: 4px;
+  background: #3554d1;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.login-card button:disabled { opacity: 0.6; cursor: wait; }
+.login-error { margin-bottom: 16px; color: #b42318; }
+.login-card .login-footer { margin: 20px 0 0; text-align: center; }
+.login-footer a { color: #3554d1; }

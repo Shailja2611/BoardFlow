@@ -1,0 +1,10 @@
+.dashboard { max-width: 800px; margin: 0 auto; padding: 24px; font-family: system-ui, sans-serif; color: #1c2340; }
+.dashboard header, .dashboard form, .dashboard li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.dashboard header { justify-content: space-between; }
+.dashboard input { flex: 1; min-width: 180px; padding: 10px; border: 1px solid #b8c0d0; border-radius: 4px; font: inherit; }
+.dashboard button { padding: 8px 14px; border: 1px solid #3554d1; border-radius: 4px; background: #fff; color: #3554d1; cursor: pointer; font: inherit; }
+.dashboard form button { background: #3554d1; color: #fff; }
+.dashboard ul { list-style: none; padding: 0; margin-top: 24px; }
+.dashboard li { padding: 14px; margin-bottom: 10px; border: 1px solid #b8c0d0; border-radius: 6px; }
+.dashboard li a { flex: 1; font-weight: 600; color: inherit; }
+.dashboard-error { color: #b42318; }
