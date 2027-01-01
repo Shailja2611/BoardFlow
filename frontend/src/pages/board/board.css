@@ -12,3 +12,5 @@
 .board-surface canvas[data-tool="pan"] { cursor: grab; }
 .board-surface canvas[data-tool="text"] { cursor: text; }
 .board-surface textarea { position: absolute; padding: 0; border: 0; outline: 1px dashed #3554d1; background: transparent; resize: none; overflow: hidden; white-space: pre; }
+.toolbar .swatch { width: 28px; height: 28px; padding: 0; }
+.toolbar .swatch[aria-pressed="true"] { outline: 3px solid #1c2340; }

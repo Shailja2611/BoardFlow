@@ -1,12 +1,56 @@
-import type { Point, Shape } from "../types/shapes";
+import type { NoteShape, Point, Shape } from "../types/shapes";
 
 export const fontSize = (size: number) => 14 + size * 2;
 export const FONT = "system-ui, sans-serif";
+
+export const NOTE = { width: 180, padding: 12, font: 16, line: 20 };
+export const NOTE_COLORS = ["#fff3a3", "#ffc9de", "#c5f2c7", "#c4e3ff"];
+
+// Break note text into lines that fit inside the paper
+function noteLines(text: string) {
+  const ctx = document.createElement("canvas").getContext("2d")!;
+  ctx.font = `${NOTE.font}px ${FONT}`;
+  const max = NOTE.width - NOTE.padding * 2;
+  return text.split("\n").flatMap((paragraph) => {
+    const lines = [""];
+    for (const word of paragraph.split(/(\s+)/)) {
+      const last = lines.length - 1;
+      if (ctx.measureText(lines[last] + word).width <= max) lines[last] += word;
+      else {
+        if (lines[last]) lines.push("");
+        // A single word wider than the note is split by letters
+        for (const ch of word.trimStart()) {
+          if (ctx.measureText(lines[lines.length - 1] + ch).width > max) lines.push("");
+          lines[lines.length - 1] += ch;
+        }
+      }
+    }
+    return lines;
+  });
+}
+
+export const noteHeight = (note: NoteShape) =>
+  Math.max(NOTE.width, noteLines(note.text).length * NOTE.line + NOTE.padding * 2);
 
 export function drawShape(ctx: CanvasRenderingContext2D, s: Shape) {
   ctx.strokeStyle = ctx.fillStyle = s.color;
   ctx.lineWidth = s.size;
   ctx.lineCap = ctx.lineJoin = "round";
+
+  if (s.type === "note") {
+    ctx.save();
+    ctx.shadowColor = "rgba(0, 0, 0, 0.2)";
+    ctx.shadowBlur = 8;
+    ctx.shadowOffsetY = 3;
+    ctx.fillRect(s.x, s.y, NOTE.width, noteHeight(s));
+    ctx.restore();
+    ctx.fillStyle = "#1c2340";
+    ctx.font = `${NOTE.font}px ${FONT}`;
+    ctx.textBaseline = "top";
+    noteLines(s.text).forEach((line, i) =>
+      ctx.fillText(line, s.x + NOTE.padding, s.y + NOTE.padding + i * NOTE.line + 2));
+    return;
+  }
 
   if (s.type === "text") {
     const h = fontSize(s.size);
@@ -36,6 +80,10 @@ function distanceToSegment(p: Point, a: Point, b: Point) {
 
 // Is the point touching this shape? Used by the eraser and for editing text
 export function hits(s: Shape, p: Point, radius: number): boolean {
+  if (s.type === "note") {
+    return p.x >= s.x - radius && p.x <= s.x + NOTE.width + radius &&
+      p.y >= s.y - radius && p.y <= s.y + noteHeight(s) + radius;
+  }
   if (s.type === "text") {
     const h = fontSize(s.size);
     const ctx = document.createElement("canvas").getContext("2d")!;

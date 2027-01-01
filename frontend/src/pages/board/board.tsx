@@ -1,35 +1,39 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import Canvas from "../../components/canvas";
+import ChatPanel from "../../components/chatpanel";
+import SharePanel from "../../components/sharepanel";
 import Toolbar from "../../components/toolbar";
-import { useHistory } from "../../hooks/usehistory";
-import { getBoard } from "../../services/boardService";
-import type { Board } from "../../services/boardService";
-import type { Camera, Shape, Tool } from "../../types/shapes";
+import { useAuth } from "../../context/AuthContext";
+import { useBoardRoom } from "../../hooks/useBoardRoom";
+import type { Camera, Tool } from "../../types/shapes";
 import { zoomAt } from "../../utils/camera";
-import { errorMessage } from "../../utils/errorMessage";
+import { NOTE_COLORS } from "../../utils/shapess";
 import "./board.css";
 
 export default function BoardPage() {
   const { id } = useParams();
-  const [board, setBoard] = useState<Board | null>(null);
-  const [error, setError] = useState("");
+  // A new key gives each board its own fresh state
+  return <BoardRoom key={id} id={id!} />;
+}
+
+function BoardRoom({ id }: { id: string }) {
+  const { user } = useAuth();
+  const { board, shapes, messages, error, canEdit, commit, undo, redo, canUndo, canRedo, sendMessage } =
+    useBoardRoom(id);
   const [tool, setTool] = useState<Tool>("pen");
   const [color, setColor] = useState("#1c2340");
+  const [noteColor, setNoteColor] = useState(NOTE_COLORS[0]);
   const [size, setSize] = useState(3);
   const [camera, setCamera] = useState<Camera>({ x: 0, y: 0, zoom: 1 });
-  const { present: shapes, commit, undo, redo, canUndo, canRedo } = useHistory<Shape[]>([]);
-
-  useEffect(() => {
-    getBoard(id!)
-      .then(setBoard)
-      .catch((err) => setError(errorMessage(err)));
-  }, [id]);
+  const [panel, setPanel] = useState<"chat" | "share" | null>(null);
 
   // Ctrl+Z to undo, Ctrl+Y or Ctrl+Shift+Z to redo
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (!(e.ctrlKey || e.metaKey) || e.target instanceof HTMLTextAreaElement) return;
+      const typing = e.target instanceof HTMLTextAreaElement ||
+        (e.target instanceof HTMLInputElement && ["text", "email"].includes(e.target.type));
+      if (!(e.ctrlKey || e.metaKey) || typing) return;
       const key = e.key.toLowerCase();
       if (key === "z" || key === "y") {
         e.preventDefault();
@@ -39,27 +43,37 @@ export default function BoardPage() {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [undo, redo]);
+  });
 
   const zoom = (factor: number) =>
     setCamera((c) => zoomAt(c, { x: window.innerWidth / 2, y: window.innerHeight / 2 }, factor));
+  const toggle = (next: "chat" | "share") => setPanel(panel === next ? null : next);
 
   return (
     <main className="board">
       <header>
         <Link to="/dashboard">Back to boards</Link>
         <h1>{board?.title ?? (error ? "Board unavailable" : "Loading…")}</h1>
+        {board && !canEdit && <span>View only</span>}
+        <div className="board-actions">
+          {board?.role === "owner" && <button onClick={() => toggle("share")}>Share</button>}
+          {board && <button onClick={() => toggle("chat")}>Chat</button>}
+        </div>
       </header>
       {error && <p role="alert">{error}</p>}
       {board && (
         <>
-          <Toolbar tool={tool} color={color} size={size} zoom={camera.zoom}
-            canUndo={canUndo} canRedo={canRedo}
-            onTool={setTool} onColor={setColor} onSize={setSize} onZoom={zoom}
-            onResetView={() => setCamera({ x: 0, y: 0, zoom: 1 })}
+          <Toolbar tool={tool} color={color} noteColor={noteColor} size={size}
+            zoom={camera.zoom} canUndo={canUndo} canRedo={canRedo}
+            onTool={setTool} onColor={setColor} onNoteColor={setNoteColor} onSize={setSize}
+            onZoom={zoom} onResetView={() => setCamera({ x: 0, y: 0, zoom: 1 })}
             onUndo={undo} onRedo={redo} />
-          <Canvas tool={tool} color={color} size={size} shapes={shapes} commit={commit}
-            camera={camera} setCamera={setCamera} />
+          <div className="board-body">
+            <Canvas tool={canEdit ? tool : "pan"} color={color} noteColor={noteColor} size={size}
+              shapes={shapes} commit={commit} camera={camera} setCamera={setCamera} />
+            {panel === "share" && board.role === "owner" && <SharePanel boardId={id} />}
+            {panel === "chat" && <ChatPanel messages={messages} userId={user?.id} onSend={sendMessage} />}
+          </div>
         </>
       )}
     </main>

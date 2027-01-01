@@ -1,8 +1,11 @@
 import type { Tool } from "../types/shapes";
+import { NOTE_COLORS } from "../utils/shapess";
 
 interface Props {
   tool: Tool;
   color: string;
+  noteColor: string;
+  onNoteColor: (color: string) => void;
   size: number;
   zoom: number;
   canUndo: boolean;
@@ -18,7 +21,7 @@ interface Props {
 
 const tools: [Tool, string][] = [
   ["pan", "Hand"], ["pen", "Pen"], ["eraser", "Eraser"],
-  ["rect", "Rectangle"], ["circle", "Circle"], ["text", "Text"],
+  ["rect", "Rectangle"], ["circle", "Circle"], ["text", "Text"], ["note", "Sticky note"],
 ];
 
 export default function Toolbar(props: Props) {
@@ -28,6 +31,11 @@ export default function Toolbar(props: Props) {
         <button key={id} aria-pressed={props.tool === id} onClick={() => props.onTool(id)}>
           {label}
         </button>
+      ))}
+      {props.tool === "note" && NOTE_COLORS.map((c) => (
+        <button key={c} className="swatch" style={{ background: c }}
+          aria-label={`Note color ${c}`} aria-pressed={props.noteColor === c}
+          onClick={() => props.onNoteColor(c)} />
       ))}
       <label>Color
         <input type="color" value={props.color} onChange={(e) => props.onColor(e.target.value)} />
