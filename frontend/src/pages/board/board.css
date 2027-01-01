@@ -14,3 +14,4 @@
 .board-surface textarea { position: absolute; padding: 0; border: 0; outline: 1px dashed #3554d1; background: transparent; resize: none; overflow: hidden; white-space: pre; }
 .toolbar .swatch { width: 28px; height: 28px; padding: 0; }
 .toolbar .swatch[aria-pressed="true"] { outline: 3px solid #1c2340; }
+.board-body { flex: 1; min-height: 0; display: flex; }
